@@ -99,6 +99,10 @@ DIVERSION_SUFFIX = f".{PACKAGE}-orig"
 BEGIN = b"    <!-- pve-ui-overlays begin: package-managed, do not edit (run `pve-ui-overlays reconcile`) -->\n"
 END = b"    <!-- pve-ui-overlays end -->\n"
 ANCHOR = b'    <script type="text/javascript" src="/pve2/js/pvemanagerlib.js?ver=[% version %]"></script>\n'
+# pve-manager 9.2.38 and later add the build's mtime to the URL
+ANCHOR_MTIME = (b'    <script type="text/javascript" src="/pve2/js/pvemanagerlib.js?ver=[% version %]-[% manager_mtime %]">'
+                b'</script>\n')
+ANCHORS = (ANCHOR, ANCHOR_MTIME)
 
 # Older client versions that divert and render the template on their own.  Their
 # diversion is left alone (overlays go into their render) until the client ships
@@ -134,6 +138,14 @@ class OverlayError(RuntimeError):
 
 class UnsupportedPve(OverlayError):
     """The installed pve-manager version/template is not in the allow-list."""
+
+
+def find_anchor(template: bytes) -> bytes:
+    """The pvemanagerlib.js line the overlays follow: one known form, exactly once."""
+    found = [a for a in ANCHORS if a in template]
+    if len(found) != 1 or template.count(found[0]) != 1:
+        raise UnsupportedPve("template layout unsupported: pvemanagerlib.js anchor not found exactly once")
+    return found[0]
 
 
 class UnsafeState(OverlayError):
@@ -385,8 +397,7 @@ class Manager:
         stock = read_regular(stock_path, MAX_TEMPLATE, self.root_owner)
         if sha256(stock) != want:
             raise UnsupportedPve(f"stock template hash {sha256(stock)[:16]}... does not match the allow-list row for {version}")
-        if stock.count(ANCHOR) != 1:
-            raise UnsupportedPve("template layout unsupported: pvemanagerlib.js anchor not found exactly once")
+        find_anchor(stock)
         return version, stock
 
     def template_hash(self) -> tuple[str, str]:
@@ -524,11 +535,10 @@ class Manager:
 
     def render(self, base: bytes, overlays: list[Overlay]) -> bytes:
         base = strip_block(base)
-        if base.count(ANCHOR) != 1:
-            raise UnsupportedPve("template layout unsupported: pvemanagerlib.js anchor not found exactly once")
+        anchor = find_anchor(base)
         if not overlays:
             return base
-        return base.replace(ANCHOR, ANCHOR + self.render_block(overlays), 1)
+        return base.replace(anchor, anchor + self.render_block(overlays), 1)
 
     # -- state
     def write_state(self, version: str, mode: str, overlays: list[Overlay]) -> None:

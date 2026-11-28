@@ -1,3 +1,13 @@
+pve-ui-overlays (0.1.1) unstable; urgency=medium
+
+  * Allow-list: pve-manager 9.2.22 to 9.3.1 (every release in the
+    no-subscription repository; their templates checked against 9.2.21).
+  * pve-manager 9.2.38 and later write pvemanagerlib.js?ver=VERSION-MTIME:
+    overlays follow that line too (exactly one of the two known forms must
+    be in the template).
+
+ -- Dmitry R <rdmitry0911@gmail.com>  Sat, 28 Nov 2026 18:00:00 +0200
+
 pve-ui-overlays (0.1.0) unstable; urgency=medium
 
   * First release: single owner of the PVE index.html.tpl diversion, overlay

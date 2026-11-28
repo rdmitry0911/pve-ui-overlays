@@ -140,7 +140,7 @@ class OverlayTests(unittest.TestCase):
         """Simulate an older qsm-pve-direct that diverted and rendered the template itself."""
         self.sb.script("qsm-pve-direct-console.js", b"/* qsm */\n")
         stock = STOCK.read_bytes()
-        rendered = stock.replace(M.ANCHOR, M.ANCHOR + QSM_MARKER
+        rendered = stock.replace(M.find_anchor(stock), M.find_anchor(stock) + QSM_MARKER
                                  + b'    <script type="text/javascript" src="/pve2/js/qsm-pve-direct-console.js?ver=[% version %]-qsm-overlay-0123456789abcdef"></script>\n', 1)
         (self.sb.root / M.TEMPLATE).write_bytes(rendered)
         Path(f"{self.sb.root / M.TEMPLATE}.qsm-pve-direct-orig").write_bytes(stock)
@@ -154,7 +154,7 @@ class OverlayTests(unittest.TestCase):
         leftover = (b"    <!-- qdev-host-pve PVE 9 hardware overlay begin; package-managed, do not edit -->\n"
                     b'    <script type="text/javascript" src="/pve2/js/qdev-host.js?ver=[% version %]-qdev-overlay-0123456789abcdef"></script>\n'
                     b"    <!-- qdev-host-pve PVE 9 hardware overlay end -->\n")
-        (self.sb.root / M.TEMPLATE).write_bytes(legacy.replace(M.ANCHOR, M.ANCHOR + leftover, 1))
+        (self.sb.root / M.TEMPLATE).write_bytes(legacy.replace(M.find_anchor(legacy), M.find_anchor(legacy) + leftover, 1))
         self.sb.descriptor("qdev-host")
         r = self.sb.m.reconcile()
         self.assertEqual((r.state, r.overlays), ("alongside-legacy", ["qdev-host"]))
@@ -192,7 +192,7 @@ class OverlayTests(unittest.TestCase):
         block = (b"    <!-- qdev-host-pve PVE 9 hardware overlay begin; package-managed, do not edit -->\n"
                  b'    <script type="text/javascript" src="/pve2/js/qdev-host-hardware.js?ver=[% version %]-qdev-overlay-0123456789abcdef"></script>\n'
                  b"    <!-- qdev-host-pve PVE 9 hardware overlay end -->\n")
-        (self.sb.root / M.TEMPLATE).write_bytes(stock.replace(M.ANCHOR, M.ANCHOR + block, 1))
+        (self.sb.root / M.TEMPLATE).write_bytes(stock.replace(M.find_anchor(stock), M.find_anchor(stock) + block, 1))
         Path(f"{self.sb.root / M.TEMPLATE}.qdev-host-pve-orig").write_bytes(stock)
         self.sb.m.div.state.parent.mkdir(parents=True, exist_ok=True)
         self.sb.m.div.state.write_text("qdev-host-pve\n")
