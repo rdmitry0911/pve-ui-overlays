@@ -1,0 +1,16 @@
+[thread 187518, pve-ui-overlays: edit of the first post, or a reply]
+
+pve-ui-overlays 0.1.1 is out. Its allow-list now covers pve-manager 9.2.22 to 9.3.1 (the page template changed twice in between), so the overlays stay active after an upgrade to PVE 9.3. 9.3.1 is the newest version in the no-subscription repository as of 2026-12-28.
+
+The package is in the QSM APT repository and on GitHub: https://github.com/rdmitry0911/pve-ui-overlays/releases/latest
+
+
+[thread 187516, qdev-host: post only after the qdev-host release that carries it]
+
+The Hardware panel now has every per-VM setting of qdevctl:
+
+[LIST]
+[*]Add and Edit: the port, options of the device process, and any plugin argument, including those the plugin does not describe. Edit used to drop such arguments; it keeps them now.
+[*]A new qdev-host menu: attach and detach a device, give a host disk to the running VM, TB bus settings, reboot and shutdown policies, extra host displays.
+[*]Free-form qdev-host options and host disks are for root@pam only, whatever users the node service allows.
+[/LIST]

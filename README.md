@@ -169,7 +169,8 @@ systemctl start pve-ui-overlays-reconcile.path
 
 The deb is in the signed [QSM APT repository](https://rdmitry0911.github.io/qsm-rd/)
 (`apt install pve-ui-overlays`; it comes in as a dependency of qsm-pve-direct and
-qdev-host-pve) and attached to the [v0.1.0 release](https://github.com/rdmitry0911/pve-ui-overlays/releases/tag/v0.1.0).
+qdev-host-pve) and attached to the [latest release](https://github.com/rdmitry0911/pve-ui-overlays/releases/latest).
+0.1.1 has every pve-manager of the no-subscription repository from 9.2.18 to 9.3.1 in its allow-list.
 
 Verified on 2026-11-08 on three PVE 9.2.21 nodes, upgrading from the
 self-diverting qsm-pve-direct exp26 and exp223: one with both clients
